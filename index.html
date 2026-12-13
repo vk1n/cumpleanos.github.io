@@ -8,8 +8,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E7C168;--ink:#333232;--coral:#FF6B8E;--mint:#333232;--deep:#333232;
---display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"DM Sans",system-ui,sans-serif}
+/* ===== COLORES: cambia solo estos valores ===== */
+:root{
+  --bg:#E7C168;      /* fondo de la página */
+  --ink:#333232;     /* texto y bordes */
+  --pink:#FF6B8E;    /* etiqueta "Cumpleaños de" y banda de la tabla */
+  --panel:#FBF1D3;   /* fondo de la tabla (más claro que la página) */
+  --mint:#9ADFBE;    /* etiqueta "Confirmado" */
+  --blue:#8FB8E8;    /* círculos de inicial (tercer color) */
+  --error:#8A1230;   /* mensajes de error */
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"DM Sans",system-ui,sans-serif
+}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;overflow-x:hidden;min-height:100vh;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 var(--body);padding:clamp(20px,5vw,56px) 20px 80px}
@@ -19,43 +29,44 @@ h1{font-size:clamp(3rem,15vw,5.6rem);font-weight:800}
 h2{font-size:1.7rem;font-weight:800;margin-bottom:.6rem}
 p{margin:.8rem 0}
 .sub{font-size:1.15rem;max-width:30ch}
-.sticker{display:inline-block;background:var(--coral);color:#fff;font:800 1rem var(--display);padding:.35rem .9rem;border-radius:99px;transform:rotate(-3deg);margin-bottom:1.2rem}
+.sticker{display:inline-block;background:var(--pink);color:var(--ink);border:3px solid var(--ink);font:800 1rem var(--display);padding:.35rem .9rem;border-radius:99px;transform:rotate(-3deg);margin-bottom:1.2rem}
 section{margin-top:2.2rem}
 [hidden]{display:none!important}
 label{display:block;font-weight:500;margin-bottom:.5rem}
-input{width:100%;font:500 1.3rem var(--body);padding:.9rem 1rem;border:3px solid var(--ink);border-radius:14px;background:transparent;color:var(--ink)}
-input::placeholder{color:#fff3c4a0}
+input{width:100%;font:500 1.3rem var(--body);padding:.9rem 1rem;border:3px solid var(--ink);border-radius:14px;background:var(--panel);color:var(--ink)}
+input::placeholder{color:#333232b3}
 button{font:inherit;cursor:pointer}
-.go{margin-top:1rem;width:100%;font:800 1.2rem var(--display);padding:1rem;border:0;border-radius:14px;background:var(--ink);color:var(--deep)}
-.go:hover{background:#fff}
-:focus-visible{outline:4px solid var(--mint);outline-offset:3px}
+.go{margin-top:1rem;width:100%;font:800 1.2rem var(--display);padding:1rem;border:0;border-radius:14px;background:var(--ink);color:var(--panel)}
+.go:hover{background:#000}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 dl{margin:1.4rem 0;border-top:3px solid var(--ink)}
 dl div{display:flex;gap:1rem;padding:.8rem 0;border-bottom:3px solid var(--ink)}
-dt{width:5.5rem;flex:none;opacity:.8}
+dt{width:5.5rem;flex:none;opacity:.85}
 dd{margin:0;font:800 1.25rem/1.2 var(--display)}
 .opts{display:grid;gap:.7rem;margin-top:1rem}
-.opt{padding:1rem 1.2rem;border:3px solid var(--ink);border-radius:99px;background:transparent;color:var(--ink);font:800 1.25rem var(--display);text-align:left;transition:transform .15s,background .15s}
-.opt:hover{background:var(--ink);color:var(--deep);transform:translateX(6px)}
+.opt{padding:1rem 1.2rem;border:3px solid var(--ink);border-radius:99px;background:var(--panel);color:var(--ink);font:800 1.25rem var(--display);text-align:left;transition:transform .15s,background .15s}
+.opt:hover{background:var(--ink);color:var(--panel);transform:translateX(6px)}
 .opt:disabled{opacity:.5;cursor:wait;transform:none}
 .msg{font:800 2rem/1.05 var(--display);margin:0}
-.err{color:#ffd0c9;font-weight:500;margin-top:.8rem}
+.err{color:var(--error);font-weight:500;margin-top:.8rem}
 /* ===== Panel de confirmados: una capa propia sobre el fondo ===== */
-.panel{position:relative;margin-top:3.4rem;background:var(#FFDF9E);color:var(--deep);border:4px solid var(--deep);border-radius:26px;box-shadow:10px 10px 0 var(#B59448)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;background:var(--coral);color:#fff;border-radius:21px 21px 0 0;border-bottom:4px solid var(--deep)}
+.panel{position:relative;margin-top:3.4rem;background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;background:var(--pink);color:var(--ink);border-radius:21px 21px 0 0;border-bottom:4px solid var(--ink)}
 .panel-head h2{margin:0;font-size:1.6rem}
-.cuenta{min-width:2.6rem;height:2.6rem;display:grid;place-items:center;padding:0 .6rem;border-radius:99px;background:var(--ink);color:var(--deep);font:800 1.3rem var(--display)}
+.cuenta{min-width:2.6rem;height:2.6rem;display:grid;place-items:center;padding:0 .6rem;border-radius:99px;background:var(--panel);color:var(--ink);border:3px solid var(--ink);font:800 1.3rem var(--display)}
 .panel-body{padding:.6rem 1.4rem 1.2rem}
 table{width:100%;border-collapse:collapse}
-thead th{text-align:left;font-weight:500;font-size:.9rem;padding:.7rem 0 .5rem;opacity:.7}
-tbody tr{border-top:2px dashed #171a8f55}
+thead th{text-align:left;font-weight:500;font-size:.9rem;padding:.7rem 0 .5rem;opacity:.75}
+tbody tr{border-top:2px dashed #33323255}
 td{padding:.7rem 0;vertical-align:middle}
 td.invitado{display:flex;align-items:center;gap:.8rem;font:800 1.15rem var(--display)}
-.ini{flex:none;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;border:3px solid var(--deep);background:var(--mint);font:800 1rem var(--display)}
-tbody tr:nth-child(3n+2) .ini{background:var(--coral);color:#fff}
-tbody tr:nth-child(3n+3) .ini{background:var(--bg);color:var(--ink)}
+.ini{flex:none;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;border:3px solid var(--ink);background:var(--mint);color:var(--ink);font:800 1rem var(--display)}
+tbody tr:nth-child(3n+2) .ini{background:var(--pink)}
+tbody tr:nth-child(3n+3) .ini{background:var(--blue)}
 td.estado{text-align:right;white-space:nowrap}
-.chip{display:inline-block;padding:.2rem .7rem;border-radius:99px;background:var(--mint);border:2px solid var(--deep);font-weight:500;font-size:.85rem}
-.vacio{padding:1.2rem 0 .4rem;opacity:.75}
+.chip{display:inline-block;padding:.2rem .7rem;border-radius:99px;background:var(--mint);color:var(--ink);border:2px solid var(--ink);font-weight:500;font-size:.85rem}
+.vacio{padding:1.2rem 0 .4rem;opacity:.8}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;margin-top:1rem}
 /* ===== Esquinas decorativas: reemplaza el emoji por tu GIF o animación ===== */
 .deco{position:absolute;width:var(--deco-size,76px);pointer-events:none;font-size:calc(var(--deco-size,76px) * .8);line-height:1;z-index:2}
 .deco img,.deco video{width:100%;height:auto;display:block}
@@ -63,9 +74,7 @@ td.estado{text-align:right;white-space:nowrap}
 .deco--tr{top:-34px;right:-14px;transform:rotate(10deg)}
 .deco--bl{bottom:-30px;left:-14px;transform:rotate(8deg)}
 .deco--br{bottom:-30px;right:-14px;transform:rotate(-8deg)}
-@media (prefers-reduced-motion:no-preference){.deco{animation:flota 3.4s ease-in-out infinite}.deco--tr,.deco--bl{animation-delay:-1.7s}@keyframes flota{50%{translate:0 -8px}}}
-.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;margin-top:1rem}
-@media (prefers-reduced-motion:no-preference){.sticker{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}}}
+@media (prefers-reduced-motion:no-preference){.sticker{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}}.deco{animation:flota 3.4s ease-in-out infinite}.deco--tr,.deco--bl{animation-delay:-1.7s}@keyframes flota{50%{translate:0 -8px}}}
 </style>
 </head>
 <body>
@@ -131,7 +140,7 @@ td.estado{text-align:right;white-space:nowrap}
 <script>
 /* ====== EDITA ESTO ====== */
 const CONFIG = {
-  cumpleanero: "Bianca",
+  cumpleanero: "Nombre del cumpleañero/a",
   lugar: "Lugar de la celebración",
   dia: "Sábado",
   fecha: "2 de enero de 2027",
