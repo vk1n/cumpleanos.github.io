@@ -85,12 +85,18 @@ td.estado{text-align:right;white-space:nowrap}
 .abrir:hover{background:var(--ink);color:var(--panel)}
 @media (max-width:860px){.fila{grid-template-columns:1fr;gap:5rem}}
 @media (max-width:600px){.fila{padding:0 50px}.panel{--deco-size:90px}}
+/* ===== Encabezado: GIF + título centrados entre sí ===== */
+.encabezado{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,20px)}
+.encabezado-gif{width:clamp(70px,20vw,130px);height:auto;flex:none;display:block}
 </style>
 </head>
 <body>
 <main>
   <span class="sticker" id="sticker"></span>
-  <h1>Estás invitado/a</h1>
+  <div class="encabezado">
+    <img class="encabezado-gif" src="Gifs-cumpleaños/gif-5.gif" alt="">
+    <h1>Estás invitado/a</h1>
+  </div>
 
   <!-- Paso 1: nombre -->
   <section id="paso-nombre">
