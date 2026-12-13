@@ -70,8 +70,8 @@ td.estado{text-align:right;white-space:nowrap}
 /* ===== Esquinas decorativas: reemplaza el emoji por tu GIF o animación ===== */
 .deco{position:absolute;width:var(--deco-size,76px);pointer-events:none;font-size:calc(var(--deco-size,76px) * .8);line-height:1;z-index:2}
 .deco img,.deco video{width:100%;height:auto;display:block}
-.deco--tl{top:calc(var(--deco-size,76px) / -2);left:calc(var(--deco-size,76px) / -2);transform:rotate(-12deg)}
-.deco--tr{top:calc(var(--deco-size,76px) / -2);right:calc(var(--deco-size,76px) / -2);transform:rotate(10deg)}
+.deco--tl{top:calc(var(--deco-size,76px) / -2);left:calc(var(--deco-size,76px) / -2 - 5px);transform:rotate(-12deg)}
+.deco--tr{top:calc(var(--deco-size,76px) / -2);right:calc(var(--deco-size,76px) / -2 - 5px);transform:rotate(10deg)}
 .deco--bl{bottom:calc(var(--deco-size,76px) / -2);left:calc(var(--deco-size,76px) / -2);transform:rotate(8deg)}
 .deco--br{bottom:calc(var(--deco-size,76px) / -2);right:calc(var(--deco-size,76px) / -2);transform:rotate(-8deg)}
 @media (prefers-reduced-motion:no-preference){.sticker{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}}.deco{animation:flota 3.4s ease-in-out infinite}.deco--tr,.deco--bl{animation-delay:-1.7s}@keyframes flota{50%{translate:0 -8px}}}
