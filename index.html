@@ -50,7 +50,7 @@ dd{margin:0;font:800 1.25rem/1.2 var(--display)}
 .msg{font:800 2rem/1.05 var(--display);margin:0}
 .err{color:var(--error);font-weight:500;margin-top:.8rem}
 /* ===== Panel de confirmados: una capa propia sobre el fondo ===== */
-.panel{position:relative;margin-top:3.4rem;background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink)}
+.panel{--deco-size:130px;position:relative;margin-top:3.4rem;background:var(--panel);color:var(--ink);border:4px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.4rem;background:var(--pink);color:var(--ink);border-radius:21px 21px 0 0;border-bottom:4px solid var(--ink)}
 .panel-head h2{margin:0;font-size:1.6rem}
 .cuenta{min-width:2.6rem;height:2.6rem;display:grid;place-items:center;padding:0 .6rem;border-radius:99px;background:var(--panel);color:var(--ink);border:3px solid var(--ink);font:800 1.3rem var(--display)}
@@ -70,11 +70,12 @@ td.estado{text-align:right;white-space:nowrap}
 /* ===== Esquinas decorativas: reemplaza el emoji por tu GIF o animación ===== */
 .deco{position:absolute;width:var(--deco-size,76px);pointer-events:none;font-size:calc(var(--deco-size,76px) * .8);line-height:1;z-index:2}
 .deco img,.deco video{width:100%;height:auto;display:block}
-.deco--tl{top:-34px;left:-14px;transform:rotate(-12deg)}
-.deco--tr{top:-34px;right:-14px;transform:rotate(10deg)}
-.deco--bl{bottom:-30px;left:-14px;transform:rotate(8deg)}
-.deco--br{bottom:-30px;right:-14px;transform:rotate(-8deg)}
+.deco--tl{top:calc(var(--deco-size,76px) / -2);left:calc(var(--deco-size,76px) / -2);transform:rotate(-12deg)}
+.deco--tr{top:calc(var(--deco-size,76px) / -2);right:calc(var(--deco-size,76px) / -2);transform:rotate(10deg)}
+.deco--bl{bottom:calc(var(--deco-size,76px) / -2);left:calc(var(--deco-size,76px) / -2);transform:rotate(8deg)}
+.deco--br{bottom:calc(var(--deco-size,76px) / -2);right:calc(var(--deco-size,76px) / -2);transform:rotate(-8deg)}
 @media (prefers-reduced-motion:no-preference){.sticker{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}}.deco{animation:flota 3.4s ease-in-out infinite}.deco--tr,.deco--bl{animation-delay:-1.7s}@keyframes flota{50%{translate:0 -8px}}}
+@media (max-width:600px){.panel{--deco-size:90px;margin-left:26px;margin-right:26px}}
 </style>
 </head>
 <body>
