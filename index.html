@@ -33,7 +33,7 @@ p{margin:.8rem 0}
 section{margin-top:2.2rem}
 [hidden]{display:none!important}
 label{display:block;font-weight:500;margin-bottom:.5rem}
-input{width:100%;font:500 1.3rem var(--body);padding:.9rem 1rem;border:3px solid var(--ink);border-radius:14px;background:var(--panel);color:var(--ink)}
+input,select{width:100%;font:500 1.3rem var(--body);padding:.9rem 1rem;border:3px solid var(--ink);border-radius:14px;background:var(--panel);color:var(--ink)}
 input::placeholder{color:#333232b3}
 button{font:inherit;cursor:pointer}
 .go{margin-top:1rem;width:100%;font:800 1.2rem var(--display);padding:1rem;border:0;border-radius:14px;background:var(--ink);color:var(--panel)}
@@ -88,6 +88,10 @@ td.estado{text-align:right;white-space:nowrap}
 /* ===== Encabezado: GIF + título centrados entre sí ===== */
 .encabezado{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,20px)}
 .encabezado-gif{width:clamp(100px,28vw,200px);height:auto;flex:none;display:block}
+/* ===== PIN y cambio de respuesta ===== */
+.sep{margin-top:1.2rem}
+.nota{font-size:.95rem;opacity:.85;margin:.5rem 0 0}
+select{appearance:auto}
 </style>
 </head>
 <body>
@@ -103,8 +107,12 @@ td.estado{text-align:right;white-space:nowrap}
     <p class="sub">Antes de contarte los detalles, ¿cómo te llamas?</p>
     <label for="nombre">Tu nombre</label>
     <input id="nombre" maxlength="60" autocomplete="name" placeholder="Nombre y apellido">
+    <label class="sep" for="pin">Crea un PIN de 4 números</label>
+    <input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <p class="nota">Lo necesitarás si después quieres cambiar tu respuesta. ¡No lo olvides!</p>
     <button class="go" id="ver">Ver invitación</button>
-    <p class="err" id="err-nombre" hidden>Escribe tu nombre para continuar.</p>
+    <p class="err" id="err-nombre" hidden></p>
+    <button class="link" id="ir-cambio">¿Deseas cambiar tu respuesta?</button>
   </section>
 
   <!-- Paso 2: detalles + respuesta -->
@@ -123,12 +131,30 @@ td.estado{text-align:right;white-space:nowrap}
       <button class="opt" data-r="no asisto">No asisto</button>
     </div>
     <p class="err" id="err-envio" hidden></p>
+    <button class="link" id="volver2">← Volver</button>
   </section>
 
   <!-- Paso 3: gracias -->
   <section id="paso-gracias" hidden>
     <p class="msg" id="gracias"></p>
-    <button class="link" id="cambiar">Cambiar mi respuesta</button>
+    <button class="link" id="cambiar">¿Deseas cambiar tu respuesta?</button>
+  </section>
+
+  <!-- Cambiar una respuesta ya registrada -->
+  <section id="paso-cambio" hidden>
+    <p class="sub">Elige tu nombre, escribe tu PIN y marca tu nueva respuesta.</p>
+    <label for="lista">Tu nombre</label>
+    <select id="lista"></select>
+    <label class="sep" for="pin-cambio">Tu PIN (4 números)</label>
+    <input id="pin-cambio" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <h2 class="sep">¿Vienes?</h2>
+    <div class="opts">
+      <button class="opt" data-r="asisto">Asisto</button>
+      <button class="opt" data-r="por confirmar">Por confirmar</button>
+      <button class="opt" data-r="no asisto">No asisto</button>
+    </div>
+    <p class="err" id="err-cambio" hidden></p>
+    <button class="link" id="volver">← Volver</button>
   </section>
 
 </main>
@@ -172,9 +198,9 @@ td.estado{text-align:right;white-space:nowrap}
 const CONFIG = {
   cumpleanero: "Bianca",
   lugar: "La Fontana pizzería & bar, Av. Ecuador 95, Valparaíso",
-  dia: "Miercoles",
+  dia: "Miércoles",
   fecha: "6 de enero de 2027",
-  hora: "18::00 hrs",
+  hora: "18:00 hrs",
   // Dirección para el mapa (calle, número, comuna/ciudad). Vacío = no se muestra el mapa.
   direccion: "La Fontana pizzería & bar, Av. Ecuador 95, Valparaíso, Chile",
   // Enlace corto de Google Maps (opcional): lo usa el botón "Abrir en Maps". Vacío = usa la dirección.
@@ -185,9 +211,9 @@ const CONFIG = {
 /* ======================== */
 
 const $ = id => document.getElementById(id);
-const pasos = ["paso-nombre","paso-respuesta","paso-gracias"];
+const pasos = ["paso-nombre","paso-respuesta","paso-gracias","paso-cambio"];
 const ir = p => pasos.forEach(id => $(id).hidden = id !== p);
-let nombre = "";
+let nombre = "", modo = "registro", miId = "", miPin = "";
 
 $("sticker").textContent = "Cumpleaños de " + CONFIG.cumpleanero;
 $("d-lugar").textContent = CONFIG.lugar;
@@ -206,31 +232,58 @@ if (CONFIG.direccion){
 
 /* --- almacenamiento --- */
 const DEMO = !CONFIG.SCRIPT_URL;
-function demoLeer(){ try{ return JSON.parse(localStorage.getItem("demo-rsvp")||"[]"); }catch(e){ return []; } }
+const MAX_INTENTOS = 5;
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+function demoLeer(){ try{ return JSON.parse(localStorage.getItem("demo-rsvp2")||"[]"); }catch(e){ return []; } }
+function demoGuardar(r){ try{ localStorage.setItem("demo-rsvp2", JSON.stringify(r)); }catch(e){} }
 
-async function enviar(nombre, respuesta){
-  if (DEMO){
-    const r = demoLeer(); r.push({nombre, respuesta});
-    try{ localStorage.setItem("demo-rsvp", JSON.stringify(r)); }catch(e){}
-    return;
+async function post(datos){
+  if (!DEMO){
+    const res = await fetch(CONFIG.SCRIPT_URL, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(datos)
+    });
+    return await res.json();
   }
-  const res = await fetch(CONFIG.SCRIPT_URL, {
-    method: "POST",
-    headers: {"Content-Type": "text/plain;charset=utf-8"},
-    body: JSON.stringify({nombre, respuesta})
-  });
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || "No se pudo guardar");
+  // Modo demo: imita al script, solo en tu navegador
+  const r = demoLeer();
+  if (datos.accion === "registrar"){
+    if (r.some(p => norm(p.nombre) === norm(datos.nombre))) return {ok:false, error:"nombre_existe"};
+    const id = Math.random().toString(36).slice(2,10);
+    r.push({id, nombre:datos.nombre, pin:datos.pin, respuesta:datos.respuesta, intentos:0});
+    demoGuardar(r); return {ok:true, id};
+  }
+  if (datos.accion === "cambiar"){
+    const p = r.find(x => x.id === datos.id);
+    if (!p) return {ok:false, error:"no_existe"};
+    if (p.intentos >= MAX_INTENTOS) return {ok:false, error:"bloqueado"};
+    if (p.pin !== datos.pin){ p.intentos++; demoGuardar(r); return {ok:false, error:"pin", restantes: MAX_INTENTOS - p.intentos}; }
+    p.respuesta = datos.respuesta; p.intentos = 0; demoGuardar(r); return {ok:true};
+  }
+  return {ok:false, error:"datos"};
 }
 
-async function confirmados(){
-  if (DEMO){
-    const ult = {};
-    demoLeer().forEach(r => ult[r.nombre.toLowerCase()] = r);
-    return Object.values(ult).filter(r => r.respuesta === "asisto").map(r => r.nombre);
+async function get(accion){
+  if (!DEMO){
+    const res = await fetch(CONFIG.SCRIPT_URL + (accion ? "?accion=" + accion : ""));
+    return await res.json();
   }
-  const res = await fetch(CONFIG.SCRIPT_URL);
-  return (await res.json()).confirmados || [];
+  const r = demoLeer();
+  if (accion === "lista") return {personas: r.map(p => ({id:p.id, nombre:p.nombre}))};
+  return {confirmados: r.filter(p => p.respuesta === "asisto").map(p => p.nombre)};
+}
+
+async function confirmados(){ return (await get("")).confirmados || []; }
+
+const errores = {
+  nombre_existe: "Ese nombre ya está registrado. Vuelve al inicio y usa «¿Deseas cambiar tu respuesta?».",
+  bloqueado: "Hubo demasiados intentos con un PIN incorrecto. Avísale a quien te invitó para que lo desbloquee.",
+  no_existe: "No encontramos ese registro. Recarga la página e inténtalo de nuevo."
+};
+function msgError(d){
+  if (d.error === "pin") return d.restantes > 0 ? "PIN incorrecto. Te quedan " + d.restantes + " intentos." : "PIN incorrecto. El cambio quedó bloqueado.";
+  return errores[d.error] || "No se pudo guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.";
 }
 
 async function pintarTabla(){
@@ -255,40 +308,76 @@ async function pintarTabla(){
 }
 
 /* --- flujo --- */
+["pin","pin-cambio"].forEach(id => $(id).addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,""); }));
+
 function continuar(){
-  const v = $("nombre").value.trim();
-  if (!v){ $("err-nombre").hidden = false; $("nombre").focus(); return; }
-  nombre = v;
-  $("err-nombre").hidden = true;
+  const v = $("nombre").value.trim(), p = $("pin").value.trim();
+  const err = $("err-nombre");
+  if (!v){ err.textContent = "Escribe tu nombre para continuar."; err.hidden = false; $("nombre").focus(); return; }
+  if (!/^\d{4}$/.test(p)){ err.textContent = "Crea un PIN de 4 números para continuar."; err.hidden = false; $("pin").focus(); return; }
+  err.hidden = true;
+  nombre = v; miPin = p; miId = ""; modo = "registro";
   $("saludo").textContent = "Hola, " + nombre + ". Esto es lo que necesitas saber:";
   ir("paso-respuesta");
 }
 $("ver").addEventListener("click", continuar);
-$("nombre").addEventListener("keydown", e => { if (e.key === "Enter") continuar(); });
+["nombre","pin"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") continuar(); }));
+
+async function abrirCambio(){
+  modo = "cambio";
+  $("err-cambio").hidden = true;
+  ir("paso-cambio");
+  const sel = $("lista");
+  sel.replaceChildren(new Option("Cargando…", ""));
+  try{
+    const d = await get("lista");
+    sel.replaceChildren(new Option("Elige tu nombre…", ""));
+    (d.personas || []).sort((a,b) => a.nombre.localeCompare(b.nombre, "es"))
+      .forEach(p => sel.appendChild(new Option(p.nombre, p.id)));
+    if (miId) sel.value = miId;
+    $("pin-cambio").value = miId ? miPin : "";
+  }catch(e){ sel.replaceChildren(new Option("No se pudo cargar la lista", "")); }
+}
+$("ir-cambio").addEventListener("click", abrirCambio);
+$("cambiar").addEventListener("click", abrirCambio);
+$("volver").addEventListener("click", () => { modo = "registro"; ir("paso-nombre"); });
+$("volver2").addEventListener("click", () => { modo = "registro"; ir("paso-nombre"); });
 
 const frases = {
-  "asisto": "¡Genial, " + "{n}" + "! Te esperamos.",
+  "asisto": "¡Genial, {n}! Te esperamos.",
   "por confirmar": "Anotado, {n}. Avísanos apenas puedas confirmar.",
   "no asisto": "Gracias por avisar, {n}. ¡Te vamos a extrañar!"
 };
 
 document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", async () => {
   const botones = document.querySelectorAll(".opt");
-  botones.forEach(x => x.disabled = true);
-  $("err-envio").hidden = true;
-  try{
-    await enviar(nombre, b.dataset.r);
-    $("gracias").textContent = frases[b.dataset.r].replace("{n}", nombre);
-    ir("paso-gracias");
-    pintarTabla();
-  }catch(e){
-    $("err-envio").textContent = "No se pudo guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.";
-    $("err-envio").hidden = false;
+  const cambio = modo === "cambio";
+  const errEl = $(cambio ? "err-cambio" : "err-envio");
+  errEl.hidden = true;
+  let datos;
+  if (cambio){
+    const id = $("lista").value, pin = $("pin-cambio").value.trim();
+    if (!id){ errEl.textContent = "Elige tu nombre en la lista."; errEl.hidden = false; return; }
+    if (!/^\d{4}$/.test(pin)){ errEl.textContent = "Escribe tu PIN de 4 números."; errEl.hidden = false; return; }
+    datos = {accion:"cambiar", id, pin, respuesta:b.dataset.r};
+  } else {
+    datos = {accion:"registrar", nombre, pin:miPin, respuesta:b.dataset.r};
   }
+  botones.forEach(x => x.disabled = true);
+  try{
+    const d = await post(datos);
+    if (!d.ok){ errEl.textContent = msgError(d); errEl.hidden = false; }
+    else {
+      if (cambio){ miId = datos.id; miPin = datos.pin; nombre = $("lista").selectedOptions[0].textContent; }
+      else { miId = d.id; }
+      $("gracias").textContent = frases[b.dataset.r].replace("{n}", nombre);
+      ir("paso-gracias");
+      pintarTabla();
+    }
+  }catch(e){ errEl.textContent = msgError({}); errEl.hidden = false; }
   botones.forEach(x => x.disabled = false);
 }));
 
-$("cambiar").addEventListener("click", () => ir("paso-respuesta"));
 pintarTabla();
 </script>
 </body>
