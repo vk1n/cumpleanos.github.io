@@ -92,6 +92,9 @@ td.estado{text-align:right;white-space:nowrap}
 .sep{margin-top:1.2rem}
 .nota{font-size:.95rem;opacity:.85;margin:.5rem 0 0}
 select{appearance:auto}
+.link-sec{display:block;background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;margin-top:.8rem}
+#ir-cambio,#cambiar{width:100%;padding:.9rem 1.2rem;border:3px solid var(--ink);border-radius:14px;background:var(--panel);font:800 1.2rem var(--display);text-decoration:none}
+#ir-cambio:hover,#cambiar:hover{background:var(--ink);color:var(--panel)}
 </style>
 </head>
 <body>
@@ -119,10 +122,10 @@ select{appearance:auto}
   <section id="paso-respuesta" hidden>
     <p class="sub" id="saludo"></p>
     <dl>
-      <div><dt>Lugar</dt><dd id="d-lugar"></dd></div>
-      <div><dt>Día</dt><dd id="d-dia"></dd></div>
-      <div><dt>Fecha</dt><dd id="d-fecha"></dd></div>
-      <div><dt>Hora</dt><dd id="d-hora"></dd></div>
+      <div><dt>Lugar</dt><dd class="d-lugar"></dd></div>
+      <div><dt>Día</dt><dd class="d-dia"></dd></div>
+      <div><dt>Fecha</dt><dd class="d-fecha"></dd></div>
+      <div><dt>Hora</dt><dd class="d-hora"></dd></div>
     </dl>
     <h2>¿Vienes?</h2>
     <div class="opts">
@@ -138,6 +141,7 @@ select{appearance:auto}
   <section id="paso-gracias" hidden>
     <p class="msg" id="gracias"></p>
     <button class="link" id="cambiar">¿Deseas cambiar tu respuesta?</button>
+    <button class="link-sec ver-detalles">Releer la invitación</button>
   </section>
 
   <!-- Cambiar una respuesta ya registrada -->
@@ -154,7 +158,20 @@ select{appearance:auto}
       <button class="opt" data-r="no asisto">No asisto</button>
     </div>
     <p class="err" id="err-cambio" hidden></p>
+    <button class="link-sec ver-detalles">Releer la invitación</button>
     <button class="link" id="volver">← Volver</button>
+  </section>
+
+  <!-- Releer la invitación -->
+  <section id="paso-detalles" hidden>
+    <p class="sub">Esta es tu invitación:</p>
+    <dl>
+      <div><dt>Lugar</dt><dd class="d-lugar"></dd></div>
+      <div><dt>Día</dt><dd class="d-dia"></dd></div>
+      <div><dt>Fecha</dt><dd class="d-fecha"></dd></div>
+      <div><dt>Hora</dt><dd class="d-hora"></dd></div>
+    </dl>
+    <button class="link" id="volver-detalles">← Volver</button>
   </section>
 
 </main>
@@ -211,15 +228,14 @@ const CONFIG = {
 /* ======================== */
 
 const $ = id => document.getElementById(id);
-const pasos = ["paso-nombre","paso-respuesta","paso-gracias","paso-cambio"];
-const ir = p => pasos.forEach(id => $(id).hidden = id !== p);
+const pasos = ["paso-nombre","paso-respuesta","paso-gracias","paso-cambio","paso-detalles"];
+let ultimo = "paso-nombre"; // último paso visto (para volver desde "Releer la invitación")
+const ir = p => { pasos.forEach(id => $(id).hidden = id !== p); if (p !== "paso-detalles") ultimo = p; };
 let nombre = "", modo = "registro", miId = "", miPin = "";
 
 $("sticker").textContent = "Cumpleaños de " + CONFIG.cumpleanero;
-$("d-lugar").textContent = CONFIG.lugar;
-$("d-dia").textContent = CONFIG.dia;
-$("d-fecha").textContent = CONFIG.fecha;
-$("d-hora").textContent = CONFIG.hora;
+const detalles = {lugar: CONFIG.lugar, dia: CONFIG.dia, fecha: CONFIG.fecha, hora: CONFIG.hora};
+Object.keys(detalles).forEach(k => document.querySelectorAll(".d-" + k).forEach(el => { el.textContent = detalles[k]; }));
 
 if (CONFIG.direccion){
   const q = encodeURIComponent(CONFIG.direccion);
@@ -377,6 +393,9 @@ document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", async
   }catch(e){ errEl.textContent = msgError({}); errEl.hidden = false; }
   botones.forEach(x => x.disabled = false);
 }));
+
+document.querySelectorAll(".ver-detalles").forEach(b => b.addEventListener("click", () => ir("paso-detalles")));
+$("volver-detalles").addEventListener("click", () => ir(ultimo));
 
 pintarTabla();
 </script>
